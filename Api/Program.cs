@@ -12,6 +12,7 @@ using Services.Services.carrito;
 using Services.Services.categoria;
 using Services.Services.detalleCarrito;
 using Services.Services.pedido;
+using Services.Services.metricas;
 using Services.Services.producto;
 using Services.Services.usuarios;
 using System.Text;
@@ -34,6 +35,7 @@ builder.Services.AddScoped<IDetalleCarritoService, DetalleCarritoService>();
 builder.Services.AddScoped<ICarritoService, CarritoService>();
 builder.Services.AddScoped<ICategoriaService, CategoriaService>();
 builder.Services.AddScoped<IPedidoService, PedidoService>();
+builder.Services.AddScoped<IMetricasService, MetricasService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IAuthGoogleService, AuthGoogleService>();
 builder.Services.AddScoped<IJwtService, JwtService>();
@@ -45,6 +47,7 @@ builder.Services.AddScoped<IDetalleCarritoRepository, DetalleCarritoRepository>(
 builder.Services.AddScoped<ICarritoRepository, CarritoRepository>();
 builder.Services.AddScoped<ICategoriaRepository, CategoriaRepository>();
 builder.Services.AddScoped<IPedidoRepository, PedidoRepository>();
+builder.Services.AddScoped<IMetricasRepository, MetricasRepository>();
 
 // Inyeccion de Mappers
 builder.Services.AddAutoMapper(cfg =>
