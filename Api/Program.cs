@@ -11,6 +11,7 @@ using Services.Services.auth;
 using Services.Services.carrito;
 using Services.Services.categoria;
 using Services.Services.detalleCarrito;
+using Services.Services.pedido;
 using Services.Services.producto;
 using Services.Services.usuarios;
 using System.Text;
@@ -32,6 +33,7 @@ builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddScoped<IDetalleCarritoService, DetalleCarritoService>();
 builder.Services.AddScoped<ICarritoService, CarritoService>();
 builder.Services.AddScoped<ICategoriaService, CategoriaService>();
+builder.Services.AddScoped<IPedidoService, PedidoService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IAuthGoogleService, AuthGoogleService>();
 builder.Services.AddScoped<IJwtService, JwtService>();
@@ -42,6 +44,7 @@ builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IDetalleCarritoRepository, DetalleCarritoRepository>();
 builder.Services.AddScoped<ICarritoRepository, CarritoRepository>();
 builder.Services.AddScoped<ICategoriaRepository, CategoriaRepository>();
+builder.Services.AddScoped<IPedidoRepository, PedidoRepository>();
 
 // Inyeccion de Mappers
 builder.Services.AddAutoMapper(cfg =>
@@ -51,6 +54,7 @@ builder.Services.AddAutoMapper(cfg =>
     cfg.AddProfile<UsuarioProfile>();
     cfg.AddProfile<DetalleCarritoProfile>();
     cfg.AddProfile<CarritoProfile>();
+    cfg.AddProfile<PedidoProfile>();
 });
 
 // Inyeccion de base de datos
