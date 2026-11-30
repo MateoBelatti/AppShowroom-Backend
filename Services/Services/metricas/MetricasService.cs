@@ -18,12 +18,20 @@ namespace Services.Services.metricas
 
         private readonly IMetricasRepository _metricasRepository;
         private readonly ICurrentUser _currentUser;
+        private readonly TimeProvider _timeProvider;
 
-        public MetricasService(IMetricasRepository metricasRepository, ICurrentUser currentUser)
+        public MetricasService(
+            IMetricasRepository metricasRepository,
+            ICurrentUser currentUser,
+            TimeProvider timeProvider)
         {
             _metricasRepository = metricasRepository;
             _currentUser = currentUser;
+            _timeProvider = timeProvider;
         }
+
+        // Argentina usa UTC-3 fijo, sin horario de verano.
+        private DateTime AhoraArgentina => _timeProvider.GetUtcNow().UtcDateTime.AddHours(-3);
 
         private void ValidarAdmin(string origen)
         {
@@ -31,11 +39,10 @@ namespace Services.Services.metricas
             throw new AppException("No tenés permiso para acceder a las métricas.", 403, origen);
         }
 
-        private static (int Anio, int Mes) ParseMes(string? mes, string origen)
+        private static (int Anio, int Mes) ParseMes(string? mes, string origen, DateTime ahoraArgentina)
         {
             if (string.IsNullOrWhiteSpace(mes))
             {
-                var ahoraArgentina = DateTime.UtcNow.AddHours(-3);
                 return (ahoraArgentina.Year, ahoraArgentina.Month);
             }
 
@@ -61,9 +68,8 @@ namespace Services.Services.metricas
                 DateTime.SpecifyKind(primerDia.AddMonths(1).AddHours(3), DateTimeKind.Utc));
         }
 
-        private static IReadOnlyList<(int Anio, int Mes)> ObtenerMesesRecientes(int cantidad)
+        private static IReadOnlyList<(int Anio, int Mes)> ObtenerMesesRecientes(int cantidad, DateTime ahoraArgentina)
         {
-            var ahoraArgentina = DateTime.UtcNow.AddHours(-3);
             var actual = new DateTime(ahoraArgentina.Year, ahoraArgentina.Month, 1);
             var resultado = new List<(int Anio, int Mes)>(cantidad);
 
@@ -81,7 +87,7 @@ namespace Services.Services.metricas
             const string origen = "MetricasService.GetResumenAsync";
             ValidarAdmin(origen);
 
-            var (anio, mesNumero) = ParseMes(mes, origen);
+            var (anio, mesNumero) = ParseMes(mes, origen, AhoraArgentina);
             var (desde, hasta) = ObtenerRangoUtc(anio, mesNumero);
 
             var anioAnterior = mesNumero == 1 ? anio - 1 : anio;
@@ -131,7 +137,7 @@ namespace Services.Services.metricas
             var cantidad = Math.Clamp(meses, 1, MaxMeses);
             var rangos = new List<(string Mes, DateTime DesdeUtc, DateTime HastaUtc)>(cantidad);
 
-            foreach (var (anio, mes) in ObtenerMesesRecientes(cantidad))
+            foreach (var (anio, mes) in ObtenerMesesRecientes(cantidad, AhoraArgentina))
             {
                 var (desde, hasta) = ObtenerRangoUtc(anio, mes);
                 rangos.Add((FormatoMes(anio, mes), desde, hasta));
@@ -145,7 +151,7 @@ namespace Services.Services.metricas
             const string origen = "MetricasService.GetTopProductosAsync";
             ValidarAdmin(origen);
 
-            var (anio, mesNumero) = ParseMes(mes, origen);
+            var (anio, mesNumero) = ParseMes(mes, origen, AhoraArgentina);
             var (desde, hasta) = ObtenerRangoUtc(anio, mesNumero);
             var tope = Math.Clamp(limite, 1, MaxLimite);
 
@@ -157,7 +163,7 @@ namespace Services.Services.metricas
             const string origen = "MetricasService.GetVentasPorCategoriaAsync";
             ValidarAdmin(origen);
 
-            var (anio, mesNumero) = ParseMes(mes, origen);
+            var (anio, mesNumero) = ParseMes(mes, origen, AhoraArgentina);
             var (desde, hasta) = ObtenerRangoUtc(anio, mesNumero);
 
             return await _metricasRepository.ObtenerVentasPorCategoriaAsync(desde, hasta);
@@ -168,7 +174,7 @@ namespace Services.Services.metricas
             const string origen = "MetricasService.SeedAsync";
             ValidarAdmin(origen);
 
-            var meses = ObtenerMesesRecientes(MesesSeed);
+            var meses = ObtenerMesesRecientes(MesesSeed, AhoraArgentina);
             var (creados, mensaje) = await _metricasRepository.SeedAsync(meses, MarcadorSeed, forzar);
 
             return new SeedMetricasDto
