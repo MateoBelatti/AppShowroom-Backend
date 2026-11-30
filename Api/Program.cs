@@ -28,6 +28,9 @@ builder.Services.AddControllers();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
+// Reloj del sistema (inyectable en services para tests deterministas)
+builder.Services.AddSingleton(TimeProvider.System);
+
 // Inyección de Interfaces y Servicios
 builder.Services.AddScoped<IProductoService, ProductoService>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
@@ -101,13 +104,13 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
+// Las migraciones se aplican al arrancar solo en desarrollo.
+// En producción la migración es un paso de deploy.
+if (app.Environment.IsDevelopment())
 {
+    using var scope = app.Services.CreateScope();
     var services = scope.ServiceProvider;
     var context = services.GetRequiredService<CanelaContext>();
-
-    // Aplica las migraciones pendientes al iniciar la aplicación
-    // uso mientras esta en desarrollo
     context.Database.Migrate();
 }
 
